@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VirtualPack GUI Module - Enhanced with Disk Mounting Support and QCOW2 Resize
+VirtuPack GUI Module - Enhanced with Disk Mounting Support and QCOW2 Resize
 Provides the graphical user interface for the Physical to Virtual converter
 with support for mounting unmounted disks for output storage and resizing QCOW2 images
 """
@@ -29,11 +29,11 @@ from ciphering import LUKSCiphering
 from export import VirtualImageExporter
 
 class P2VConverterGUI:
-    """GUI class for the VirtualPack Converter application"""
+    """GUI class for the VirtuPack Converter application"""
     
     def __init__(self, root):
         self.root = root
-        self.root.title("VirtualPack)")
+        self.root.title("VirtuPack)")
         self.root.geometry("600x500")
         self.root.attributes("-fullscreen", True)
         
@@ -43,7 +43,7 @@ class P2VConverterGUI:
         
         # VM configuration variables
         self.vm_name = tk.StringVar(value="converted_vm")
-        self.output_path = tk.StringVar(value="/tmp/virtualpack_output")
+        self.output_path = tk.StringVar(value="/tmp/virtupack_output")
         
         # Conversion counter
         self._counter_var = tk.StringVar(value=str(get_conversion_count()))
@@ -62,7 +62,7 @@ class P2VConverterGUI:
         
         # Start logging session and log GUI initialization
         session_start()
-        log_info("VirtualPack GUI initialisée avec succès")
+        log_info("VirtuPack GUI initialisée avec succès")
         
         # Check for required tools
         self.check_prerequisites()
@@ -93,7 +93,7 @@ class P2VConverterGUI:
         
         # Set window icon (if available)
         try:
-            self.root.iconname("VirtualPack")
+            self.root.iconname("VirtuPack")
         except (tk.TclError, AttributeError):
             pass
 
@@ -206,7 +206,7 @@ class P2VConverterGUI:
         title_frame.grid(row=0, column=0, sticky="ew", padx=(0, 10))
         title_frame.grid_columnconfigure(0, weight=1)
         
-        title_label = ttk.Label(title_frame, text="VirtualPack", 
+        title_label = ttk.Label(title_frame, text="VirtuPack", 
                             font=("Arial", 14, "bold"), wraplength=200)
         title_label.grid(row=0, column=0, sticky="w")
         
@@ -392,7 +392,7 @@ class P2VConverterGUI:
                                         command=self.check_space_requirements)
         self.check_space_btn.grid(row=0, column=0, padx=(0, 10), sticky="w")
         
-        self.convert_btn = ttk.Button(control_frame, text="Démarrer la conversion VirtualPack",
+        self.convert_btn = ttk.Button(control_frame, text="Démarrer la conversion VirtuPack",
                                     style="Primary.TButton", 
                                     command=self.start_conversion)
         self.convert_btn.grid(row=0, column=1, padx=(0, 10), sticky="w")
@@ -1149,7 +1149,7 @@ class P2VConverterGUI:
                 self.space_info_text.config(state=tk.NORMAL)
                 self.space_info_text.delete(1.0, tk.END)
                 self.space_info_text.insert(tk.END, 
-                    "Veuillez sélectionner un disque non monté et non utilisé activement pour la conversion VirtualPack.\n\n"
+                    "Veuillez sélectionner un disque non monté et non utilisé activement pour la conversion VirtuPack.\n\n"
                     "Disques sûrs pour la conversion :\n"
                     "• Disques de stockage secondaires non montés\n"
                     "• Disques externes démontés\n"
@@ -1264,7 +1264,7 @@ class P2VConverterGUI:
             self.operation_details.config(text="Vérification de l'espace échouée", foreground="red")
     
     def start_conversion(self):
-        """Start the VirtualPack conversion operation with enhanced validation"""
+        """Start the VirtuPack conversion operation with enhanced validation"""
         source = self.source_var.get()
         vm_name = self.vm_name.get().strip()
         output_dir = self.output_path.get().strip()
@@ -1318,7 +1318,7 @@ class P2VConverterGUI:
         # Final confirmation with enhanced information
         try:
             disk_info = get_disk_info(device_path)
-            confirmation_text = f"Confirmation de conversion VirtualPack\n\n"
+            confirmation_text = f"Confirmation de conversion VirtuPack\n\n"
             confirmation_text += f"Disque source : {device_path}\n"
             confirmation_text += f"Modèle : {disk_info.get('model', 'Inconnu')}\n"
             confirmation_text += f"Taille : {disk_info.get('size_human', 'Inconnue')}\n"
@@ -1330,7 +1330,7 @@ class P2VConverterGUI:
             confirmation_text += f"Le processus peut prendre un temps significatif.\n\n"
             confirmation_text += f"Continuer la conversion ?"
         except (OSError, IOError, ValueError, KeyError, AttributeError):
-            confirmation_text = f"Confirmation de conversion VirtualPack\n\n"
+            confirmation_text = f"Confirmation de conversion VirtuPack\n\n"
             confirmation_text += f"Disque source : {device_path}\n"
             confirmation_text += f"Nom de la VM : {vm_name}\n"
             confirmation_text += f"Répertoire de sortie : {output_dir}\n\n"
@@ -1357,13 +1357,13 @@ class P2VConverterGUI:
         self.refresh_btn.config(state=tk.DISABLED)
         self.check_space_btn.config(state=tk.DISABLED)
         self.source_combo.config(state=tk.DISABLED)
-        self.status_var.set("Conversion VirtualPack en cours...")
+        self.status_var.set("Conversion VirtuPack en cours...")
 
     
     def _conversion_worker(self, source_device, output_dir, vm_name):
-        """Worker thread for VirtualPack conversion operation"""
+        """Worker thread for VirtuPack conversion operation"""
         try:
-            log_info(f"Starting VirtualPack conversion: {source_device} -> {vm_name}.qcow2")
+            log_info(f"Starting VirtuPack conversion: {source_device} -> {vm_name}.qcow2")
             
             def progress_callback(percent, status):
                 self.root.after(0, lambda: self._update_progress(percent, status))
@@ -1376,7 +1376,7 @@ class P2VConverterGUI:
                                             progress_callback, stop_check)
             
             if not self.stop_requested:
-                log_info("VirtualPack conversion completed successfully")
+                log_info("VirtuPack conversion completed successfully")
                 
                 # Get final file size
                 final_size = os.path.getsize(output_file)
@@ -1396,7 +1396,7 @@ class P2VConverterGUI:
                     log_error(f"Could not record conversion stats: {e}")
                 
                 # Show completion dialog with enhanced information
-                completion_text = f"Conversion VirtualPack terminée avec succès !\n\n"
+                completion_text = f"Conversion VirtuPack terminée avec succès !\n\n"
                 completion_text += f"Fichier VM : {output_file}\n"
                 completion_text += f"Taille : {format_bytes(final_size)}\n\n"
                 completion_text += f"Vous pouvez désormais utiliser ce fichier qcow2 avec :\n"
@@ -1412,76 +1412,76 @@ class P2VConverterGUI:
         except FileNotFoundError as e:
             error_msg = f"Commande ou fichier requis introuvable : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except subprocess.CalledProcessError as e:
             error_msg = f"Échec de l'exécution de la commande : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except subprocess.TimeoutExpired as e:
             error_msg = f"Délai de la commande dépassé : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except PermissionError as e:
             error_msg = f"Permission refusée pour accéder au disque ou au répertoire de sortie : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except OSError as e:
             error_msg = f"Erreur système pendant l'opération disque : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except IOError as e:
             error_msg = f"Erreur d'E/S pendant la conversion : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except ValueError as e:
             error_msg = f"Valeur ou paramètre invalide : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except TypeError as e:
             error_msg = f"Erreur de type dans le processus de conversion : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except AttributeError as e:
             error_msg = f"Erreur d'attribut d'objet pendant la conversion : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except KeyError as e:
             error_msg = f"Clé de configuration manquante : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except IndexError as e:
             error_msg = f"Erreur d'index pendant le traitement des données : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
                 
         except KeyboardInterrupt:
-            log_warning("VirtualPack conversion cancelled by user")
-            self.root.after(0, lambda: self._notify("Conversion VirtualPack annulée par l'utilisateur", level="success"))
+            log_warning("VirtuPack conversion cancelled by user")
+            self.root.after(0, lambda: self._notify("Conversion VirtuPack annulée par l'utilisateur", level="success"))
                 
         except MemoryError:
             error_msg = "Mémoire insuffisante pour effectuer la conversion"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except RuntimeError as e:
             error_msg = f"Erreur d'exécution pendant la conversion : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         except UnicodeError as e:
             error_msg = f"Erreur d'encodage de texte : {str(e)}"
             log_error(error_msg)
-            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtualPack :\n\n{error_msg}", level="error"))
+            self.root.after(0, lambda: self._notify(f"Échec de la conversion VirtuPack :\n\n{error_msg}", level="error"))
         
         finally:
             # Reset UI in main thread
@@ -1633,7 +1633,7 @@ class P2VConverterGUI:
         """
         import tempfile as _tf
 
-        mount_dir = _tf.mkdtemp(prefix="virtualpack_export_")
+        mount_dir = _tf.mkdtemp(prefix="virtupack_export_")
         try:
             r = subprocess.run(
                 ["mount", f"/dev/{partition}", mount_dir],
