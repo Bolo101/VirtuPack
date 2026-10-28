@@ -11,7 +11,7 @@
 set -e
 
 # ── Variables ──────────────────────────────────────────────────────────────────
-ISO_NAME="$(pwd)/VirtuPack-v3.1-64bits.iso"
+ISO_NAME="$(pwd)/VirtuPack-v3.2-64bits.iso"
 WORK_DIR="$(pwd)/debian-live-build"
 CODE_DIR="$(pwd)/../../code"
 CODE_INSTALLER_DIR="$(pwd)/../../code_installer"
@@ -558,7 +558,7 @@ chmod 750 "$TARGET_MNT/var/log/virtupack/" \
 cat > "$TARGET_MNT/etc/default/grub" << 'GRUBCFG'
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=3
-GRUB_DISTRIBUTOR="VirtuPack v3.1"
+GRUB_DISTRIBUTOR="VirtuPack v3.2"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
 GRUBCFG
@@ -592,7 +592,7 @@ umount "$TARGET_MNT"
 whiptail --title "$TITLE" --msgbox \
 "Installation terminee !
 
-Le systeme VirtuPack v3.1 a ete installe sur $TARGET
+Le systeme VirtuPack v3.2 a ete installe sur $TARGET
 en mode kiosque XFCE.
 
 Retirez la cle USB / le CD et appuyez sur OK pour redemarrer." \
@@ -625,21 +625,21 @@ DEFAULT live
 TIMEOUT 150
 PROMPT 0
 
-MENU TITLE VirtuPack v3.1 (64-bit) - Boot Menu
+MENU TITLE VirtuPack v3.2 (64-bit) - Boot Menu
 
 LABEL live
-MENU LABEL > Start VirtuPack v3.1 (Live)
+MENU LABEL > Start VirtuPack v3.2 (Live)
 MENU DEFAULT
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS}
 
 LABEL install
-MENU LABEL > Install VirtuPack v3.1 to disk
+MENU LABEL > Install VirtuPack v3.2 to disk
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} installer=1
 
 LABEL live-safe
-MENU LABEL > Start VirtuPack v3.1 - Safe Mode (nomodeset)
+MENU LABEL > Start VirtuPack v3.2 - Safe Mode (nomodeset)
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} nomodeset
 SYSLINUX
@@ -662,17 +662,17 @@ if [ x\$feature_all_video_module = xy ]; then
 insmod all_video
 fi
 
-menuentry "Start VirtuPack v3.1 (Live)" {
+menuentry "Start VirtuPack v3.2 (Live)" {
 linux /live/vmlinuz ${BOOT_PARAMS}
 initrd /live/initrd.img
 }
 
-menuentry "Install VirtuPack v3.1 to disk" {
+menuentry "Install VirtuPack v3.2 to disk" {
 linux /live/vmlinuz ${BOOT_PARAMS} installer=1
 initrd /live/initrd.img
 }
 
-menuentry "Start VirtuPack v3.1 - Safe Mode (nomodeset)" {
+menuentry "Start VirtuPack v3.2 - Safe Mode (nomodeset)" {
 linux /live/vmlinuz ${BOOT_PARAMS} nomodeset
 initrd /live/initrd.img
 }
@@ -718,21 +718,21 @@ DEFAULT live
 TIMEOUT 150
 PROMPT 0
 
-MENU TITLE VirtuPack v3.1 (64-bit) - Boot Menu
+MENU TITLE VirtuPack v3.2 (64-bit) - Boot Menu
 
 LABEL live
-MENU LABEL > Start VirtuPack v3.1 (Live)
+MENU LABEL > Start VirtuPack v3.2 (Live)
 MENU DEFAULT
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS}
 
 LABEL install
-MENU LABEL > Install VirtuPack v3.1 to disk
+MENU LABEL > Install VirtuPack v3.2 to disk
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} installer=1
 
 LABEL live-safe
-MENU LABEL > Start VirtuPack v3.1 - Safe Mode (nomodeset)
+MENU LABEL > Start VirtuPack v3.2 - Safe Mode (nomodeset)
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} nomodeset
 SYSLINUX
