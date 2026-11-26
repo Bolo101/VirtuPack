@@ -80,7 +80,7 @@ Toutes les fonctionnalités sont disponibles pour l’utilisateur, à l’except
 
 ```txt
 - VirtuPack-v3.2-64bits.iso : 64b92ba06486f432beb2f1e666925d1a23de549c0911d2a20ffe8b26b4740237
-- VirtuPack-v3.2-32bits.iso : ec69e8cd86e3fc8cce7d7df5f41cdbc6769aa7a22ce9bae9bf13e161025fd849
+- VirtuPack-v3.2-32bits.iso : 908a77e9be354185c89596ac6b8c3017c074a5305f60e63869b33707600007e1
 ```
 
 Choisissez la version d’ISO souhaitée : 32 bits ou 64 bits.
