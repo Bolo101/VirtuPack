@@ -23,7 +23,7 @@ echo "Updating osinfo database for libvirt..."
 sudo osinfo-db-import --local --latest
 
 echo "Setting up live-build workspace..."
-rm -rf "$WORK_DIR"
+sudo rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 cd "$WORK_DIR"
 
@@ -31,7 +31,15 @@ sudo lb clean --purge || true
 
 echo "Configuring live-build for Debian Bullseye i386..."
 lb config \
---distribution=bullseye \
+  --mirror-bootstrap=http://archive.debian.org/debian/ \
+  --mirror-chroot=http://archive.debian.org/debian/ \
+  --mirror-binary=http://archive.debian.org/debian/ \
+  --mirror-chroot-security=http://archive.debian.org/debian-security/ \
+  --mirror-binary-security=http://archive.debian.org/debian-security/ \
+  --security=false \
+  --archive-areas="main contrib non-free" \
+  --apt-options="--yes -o Acquire::Check-Valid-Until=false" \
+  --distribution=bullseye \
 --architectures=i386 \
 --linux-packages=linux-image \
 --linux-flavours=686 \
@@ -48,10 +56,8 @@ lb config \
 # Repositories in chroot
 mkdir -p config/archives
 cat << 'EOF' > config/archives/debian.list.chroot
-deb http://deb.debian.org/debian bullseye main contrib non-free
-deb-src http://deb.debian.org/debian bullseye main contrib non-free
-deb http://security.debian.org/debian-security bullseye-security main contrib non-free
-deb-src http://security.debian.org/debian-security bullseye-security main contrib non-free
+deb http://archive.debian.org/debian bullseye main contrib non-free
+deb http://archive.debian.org/debian-security bullseye-security main contrib non-free
 EOF
 
 echo "Adding required packages..."
@@ -68,6 +74,7 @@ qemu-system-x86
 virt-manager
 bridge-utils
 libvirt-daemon
+libvirt-daemon-system
 libvirt-clients
 dosfstools
 firmware-linux-free
@@ -193,7 +200,7 @@ mkdir -p config/includes.chroot/etc/systemd/system/
 cat << 'EOF' > config/includes.chroot/etc/systemd/system/vp-libvirt-setup.service
 [Unit]
 Description=VirtuPack – initialisation libvirt pour supports amovibles
-After=network.target
+After=network.target live-config.service
 Wants=libvirtd.service
 
 [Service]
