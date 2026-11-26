@@ -79,8 +79,8 @@ Toutes les fonctionnalités sont disponibles pour l’utilisateur, à l’except
 **[Télécharger l’ISO VirtuPack](https://archive.org/details/virtu-pack-v-3.1)**
 
 ```txt
-- VirtuPack-v3.1-64bits.iso : 12ead32db4d9bd5d0f6ea7592eca821fdc8d3668ef2890fd5675e8226e59a147
-- VirtuPack-v3.1-32bits.iso : ec69e8cd86e3fc8cce7d7df5f41cdbc6769aa7a22ce9bae9bf13e161025fd849
+- VirtuPack-v3.2-64bits.iso : 64b92ba06486f432beb2f1e666925d1a23de549c0911d2a20ffe8b26b4740237
+- VirtuPack-v3.2-32bits.iso : ec69e8cd86e3fc8cce7d7df5f41cdbc6769aa7a22ce9bae9bf13e161025fd849
 ```
 
 Choisissez la version d’ISO souhaitée : 32 bits ou 64 bits.
