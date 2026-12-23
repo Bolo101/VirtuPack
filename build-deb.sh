@@ -4,7 +4,7 @@
 set -e
 OUT=$(realpath "${1:-$(dirname "$0")}")
 cd "$(dirname "$0")"
-VERSION=3.2
+VERSION=3.3
 
 for d in code code_installer; do
     [ -f "$d/main.py" ] || { echo "ERREUR : $PWD/$d/main.py introuvable" >&2; exit 1; }
