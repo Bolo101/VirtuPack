@@ -8,7 +8,6 @@ Features:
 • Log purge
 • Admin password change
 • Power off / Reboot
-• Exit to OS
 """
 
 import json
@@ -24,6 +23,7 @@ from typing import List
 
 from config_manager import (
     change_password,
+    is_default_password,
     is_password_set,
     set_password,
     verify_password_with_wait,
@@ -32,12 +32,10 @@ from log_handler import (
     generate_log_file_pdf,
     generate_session_pdf,
     get_all_log_files,
-    is_session_active,
     log_application_exit,
     log_error,
     log_info,
     purge_logs,
-    session_end,
 )
 from stats_manager import get_conversion_count
 
@@ -843,25 +841,6 @@ class AdminInterface(tk.Toplevel):
         except FileNotFoundError:
             subprocess.run(["shutdown", "-r", "now"], check=False)
 
-    def _exit_to_os(self) -> None:
-        self._notify(
-            "Fermer le convertisseur P2V et retourner à l'OS ?",
-            level="warning",
-            confirm=True,
-            on_yes=self._do_exit_to_os,
-            on_no=None,
-        )
-
-    def _do_exit_to_os(self) -> None:
-        log_application_exit("Exit to OS via admin panel")
-        try:
-            if is_session_active():
-                session_end()
-        except Exception:
-            pass
-        self._parent.quit()
-        self._parent.destroy()
-
 
 def _show_dark_error(parent, title: str, message: str) -> None:
     """Affiche une erreur dans un Toplevel sombre."""
@@ -972,6 +951,12 @@ def open_admin_panel(parent: tk.Widget) -> None:
         _show_dark_error(parent, "Accès refusé", "Mot de passe incorrect.")
         log_error("Tentative de connexion admin échouée (mot de passe incorrect).")
         return
+
+    # Mot de passe d'usine : changement obligatoire avant d'ouvrir le panneau
+    if is_default_password():
+        prompt_initial_password(parent)
+        if is_default_password():
+            return
 
     log_info("Accès au panneau d'administration accordé.")
     AdminInterface(parent)
