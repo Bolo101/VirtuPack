@@ -160,6 +160,8 @@ echo "Disabling screen blanking..."
 mkdir -p config/includes.chroot/etc/X11/xorg.conf.d/
 cat << 'EOF' > config/includes.chroot/etc/X11/xorg.conf.d/10-monitor.conf
 Section "ServerFlags"
+Option "DontVTSwitch" "true"
+Option "DontZap" "true"
 Option "BlankTime" "0"
 Option "StandbyTime" "0"
 Option "SuspendTime" "0"
@@ -240,6 +242,13 @@ cat << 'WRAPPER' > config/includes.chroot/usr/local/bin/vp
 exec python3 /usr/local/bin/main.py "$@"
 WRAPPER
 chmod +x config/includes.chroot/usr/local/bin/vp
+
+# ── Aucune console texte (Ctrl+Alt+Fx, port série, shell de débogage) ─────────
+mkdir -p config/includes.chroot/etc/systemd/system/
+for unit in getty@.service autovt@.service serial-getty@.service \
+            console-getty.service container-getty@.service debug-shell.service; do
+    ln -sf /dev/null "config/includes.chroot/etc/systemd/system/${unit}"
+done
 
 mkdir -p config/includes.chroot/etc/sudoers.d/
 echo "user ALL=(ALL) NOPASSWD: ALL" > config/includes.chroot/etc/sudoers.d/passwordless
@@ -331,12 +340,13 @@ xset s off -dpms 2>/dev/null || true
 xset s noblank 2>/dev/null || true
 
 openbox &
-WM_PID=$!
 sleep 1
 
-sudo /usr/local/bin/vp
-
-kill "$WM_PID" 2>/dev/null || true
+# Kiosque : relancé s'il se ferme, la session ne se termine pas
+while true; do
+    sudo /usr/local/bin/vp
+    sleep 1
+done
 EOF
 chmod +x config/includes.chroot/usr/local/bin/p2v-session.sh
 
@@ -379,6 +389,9 @@ cat << 'EOF' > config/includes.binary/isolinux/isolinux.cfg
 UI vesamenu.c32
 DEFAULT live
 TIMEOUT 50
+PROMPT 0
+NOESCAPE 1
+ALLOWOPTIONS 0
 
 MENU TITLE VirtuPack (32-bit) - Boot Menu
 

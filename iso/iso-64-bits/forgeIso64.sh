@@ -10,10 +10,13 @@
 
 set -e
 
+# Mot de passe GRUB aléatoire, haché puis oublié : le menu n'est pas modifiable
+GRUB_PWHASH="$(python3 -c 'import hashlib,os; s=os.urandom(64); h=hashlib.pbkdf2_hmac("sha512", os.urandom(48).hex().encode(), s, 10000); print("grub.pbkdf2.sha512.10000."+s.hex().upper()+"."+h.hex().upper())')"
+
 # ── Variables ──────────────────────────────────────────────────────────────────
 ISO_NAME="$(pwd)/VirtuPack-v3.3-64bits.iso"
 WORK_DIR="$(pwd)/debian-live-build"
-PROJECT_DIR="$(pwd)/../.."   # contient code/, code_installer/ et build_deb.sh
+PROJECT_DIR="$(pwd)/../.."   # contient code/, code_installer/ et build-deb.sh
 
 # Paramètres de boot communs (réutilisés dans tous les menus)
 BOOT_PARAMS="boot=live components config hostname=virtupack username=user locales=fr_FR.UTF-8 keyboard-layouts=fr"
@@ -193,7 +196,7 @@ done
 # live-build installe les .deb de config/packages.chroot/ et leurs dépendances
 echo "=== Construction du paquet virtupack ==="
 mkdir -p config/packages.chroot/
-bash "${PROJECT_DIR}/build_deb.sh" "${WORK_DIR}/config/packages.chroot"
+bash "${PROJECT_DIR}/build-deb.sh" "${WORK_DIR}/config/packages.chroot"
 
 # Accueille les scripts de session et d'installation écrits plus bas
 mkdir -p config/includes.chroot/usr/local/bin/
@@ -419,6 +422,10 @@ EOF
 # SCRIPT D'INSTALLATION SUR DISQUE (avec override vp -> code_installer)
 # ════════════════════════════════════════════════════════════════════════════════
 echo "=== Ecriture du script d'installation ==="
+# Empreinte reprise par l'installateur
+mkdir -p config/includes.chroot/etc
+echo "$GRUB_PWHASH" > config/includes.chroot/etc/kiosk-grub.pwhash
+
 cat << 'INSTALLER' > config/includes.chroot/usr/local/bin/install-to-disk.sh
 #!/bin/bash
 set -e
@@ -554,6 +561,17 @@ GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
 GRUBCFG
 
+cat > "$TARGET_MNT/etc/grub.d/01_password" << GPW
+#!/bin/sh
+cat << 'PWEOF'
+set superusers="maintenance"
+password_pbkdf2 maintenance $(cat "$TARGET_MNT/etc/kiosk-grub.pwhash")
+PWEOF
+GPW
+chmod 755 "$TARGET_MNT/etc/grub.d/01_password"
+# Démarrage normal sans mot de passe
+sed -i 's/^CLASS="/CLASS="--unrestricted /' "$TARGET_MNT/etc/grub.d/10_linux"
+
 whiptail --title "$TITLE" --infobox "Installation du chargeur d'amorcage..." 5 54
 mount --bind /dev "$TARGET_MNT/dev"
 mount --bind /proc "$TARGET_MNT/proc"
@@ -615,6 +633,8 @@ UI vesamenu.c32
 DEFAULT live
 TIMEOUT 150
 PROMPT 0
+NOESCAPE 1
+ALLOWOPTIONS 0
 
 MENU TITLE VirtuPack v3.3 (64-bit) - Boot Menu
 
@@ -648,22 +668,24 @@ local CFG="$1"
 cat > "$CFG" << GRUBMENU
 set default=0
 set timeout=15
+set superusers="maintenance"
+password_pbkdf2 maintenance __GRUB_PWHASH__
 
 if [ x\$feature_all_video_module = xy ]; then
 insmod all_video
 fi
 
-menuentry "Start VirtuPack v3.3 (Live)" {
+menuentry "Start VirtuPack v3.3 (Live)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS}
 initrd /live/initrd.img
 }
 
-menuentry "Install VirtuPack v3.3 to disk" {
+menuentry "Install VirtuPack v3.3 to disk" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} installer=1
 initrd /live/initrd.img
 }
 
-menuentry "Start VirtuPack v3.3 - Safe Mode (nomodeset)" {
+menuentry "Start VirtuPack v3.3 - Safe Mode (nomodeset)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} nomodeset
 initrd /live/initrd.img
 }
@@ -678,6 +700,7 @@ write_grub "$CFG"
 done
 HOOK
 chmod +x config/hooks/normal/9999-bootmenu.hook.binary
+sed -i "s|__GRUB_PWHASH__|$GRUB_PWHASH|g" config/hooks/normal/9999-bootmenu.hook.binary
 
 echo " --> hook 9999-bootmenu.hook.binary ecrit"
 
@@ -708,6 +731,8 @@ UI vesamenu.c32
 DEFAULT live
 TIMEOUT 150
 PROMPT 0
+NOESCAPE 1
+ALLOWOPTIONS 0
 
 MENU TITLE VirtuPack v3.3 (64-bit) - Boot Menu
 
@@ -733,22 +758,24 @@ echo "# replaced by custom boot menu" > "$PATCH_DIR/live.cfg"
 cat > "$PATCH_DIR/grub.cfg" << GRUBMENU
 set default=0
 set timeout=15
+set superusers="maintenance"
+password_pbkdf2 maintenance ${GRUB_PWHASH}
 
 if [ x\$feature_all_video_module = xy ]; then
 insmod all_video
 fi
 
-menuentry "Start VirtuPack v2.0 (Live)" {
+menuentry "Start VirtuPack v2.0 (Live)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS}
 initrd /live/initrd.img
 }
 
-menuentry "Install VirtuPack v2.0 to disk" {
+menuentry "Install VirtuPack v2.0 to disk" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} installer=1
 initrd /live/initrd.img
 }
 
-menuentry "Start VirtuPack v2.0 - Safe Mode (nomodeset)" {
+menuentry "Start VirtuPack v2.0 - Safe Mode (nomodeset)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} nomodeset
 initrd /live/initrd.img
 }
