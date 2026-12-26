@@ -1,109 +1,94 @@
-# VirtuPack – Transformer des machines physiques en machines virtuelles
+# VirtuPack : d’une machine physique à une machine virtuelle
 
-Transformez des disques physiques en images de machine virtuelle **qcow2** prêtes à être utilisées sur n’importe quel hyperviseur. Outil axé sur la sécurité, avec une interface graphique intuitive, empêchant l’imagerie accidentelle de systèmes en cours d’exécution. Créez une **ISO amorçable** pour convertir hors ligne et en toute sécurité n’importe quelle machine physique.
+VirtuPack transforme le disque d’un ordinateur en une image **qcow2**, pour le sauvegarder et le distribuer sous forme de PC virtuels, par exemple depuis une armoire autonome.
 
-***
+## Principe de fonctionnement
 
-## Fonctionnalités
+Une **machine virtuelle** est un ordinateur simulé par un logiciel : processeur et mémoire sont empruntés à l’ordinateur réel, le disque dur devient un fichier, l’écran une fenêtre.
 
-### Conversion principale
-- Convertit des disques physiques en images **qcow2 compressées**.
-- Suivi de progression en temps réel avec possibilité d’annulation.
-- Bloque la conversion des disques système actifs et des partitions montées.
-- Analyse intelligente de l’espace basée sur l’utilisation réelle.
-- Journalisation complète dans `/var/log/virtupack.log`.
+C’est comme numériser un livre : on lit l’original une fois, puis on en produit des exemplaires à la demande.
 
-### Outils avancés
-- **Redimensionnement QCOW2** : optimise la taille du disque virtuel.
-- **Convertisseur de format** : conversion entre qcow2, vmdk, vdi, vpc, vhdx et raw.
-- **Chiffrement LUKS** : sécurise les VM avec des conteneurs protégés par mot de passe.
-- **Gestionnaire d’export** : transfert des images via RSYNC.
-- **Gestionnaire de fichiers** : nettoyage de l’espace de travail.
-- **Intégration avec Virt-Manager** : gestion directe des VM.
-- **Prise en charge du stockage externe** : montage et utilisation de disques externes.
+```mermaid
+flowchart LR
+    A[Disque du PC original] -->|lecture| B[VirtuPack]
+    B --> C[Image qcow2 compressée]
+    C --> D[Sauvegarde sur stockage externe ou armoire]
+    D --> E[PC virtuels]
+```
 
-### Systèmes d’exploitation pris en charge
-- **Windows** (toutes les versions, de XP à 11, éditions serveur).
-- **Linux** (toutes les distributions : Ubuntu, Debian, Fedora, CentOS, Arch, etc.).
+La conversion lit le disque source sans le modifier. Les disques système actifs et les partitions montées sont bloqués : pour convertir le disque d’un PC, démarrez-le sur la clé VirtuPack.
 
-***
+## Comment utiliser l’outil
 
-## Mode Live vs mode Installateur
+1. **Démarrez** sur la clé VirtuPack.
+2. **Monter un disque** : choisissez le support qui recevra l’image.
+3. **Actualiser les disques**, puis sélectionnez le disque source.
+4. Donnez un **nom** à la machine et vérifiez le répertoire de sortie.
+5. **Vérifier l’espace**.
+6. **Démarrer la conversion VirtuPack**. La durée va de quelques minutes à plusieurs heures.
+7. **Testez** la machine virtuelle avant de toucher au disque d’origine.
 
-L’ISO 64 bits précompilée intègre deux modes de démarrage.
+### Outils complémentaires
 
-### Mode Live
-Le mode Live est conseillé lorsqu’on virtualise une machine en démarrant directement sur le système cible via une clé USB bootable contenant l’ISO. Le processus de virtualisation s’exécute entièrement depuis l’environnement Live, sans aucune installation requise sur la machine hôte.
+| Outil | Rôle |
+|---|---|
+| Redimensionnement QCOW2 | Ajuste les partitions puis recrée une image à la bonne taille (sauvegarde proposée) |
+| Conversion de format | qcow2, vmdk, vdi, vhdx, raw |
+| Chiffrement LUKS | Protège ou déchiffre une image |
+| Virt-Manager | Démarre et gère les machines |
+| Export | Transfert de l’image avec `rsync` |
+| Supprimer des fichiers | Libère de la place. **Suppression définitive** |
 
-Les utilisateurs ont accès à toutes les fonctionnalités, y compris la possibilité d’exporter les journaux vers un support de stockage externe avant d’éteindre la session.
+Cloner une machine peut exiger de nouvelles licences (Windows et logiciels), et l’image contient les mêmes données personnelles que l’original.
+
+## Mode live et mode installé
+
+Le mode **live** convertit la machine sur laquelle on démarre. Le mode **installé** fait de VirtuPack une station fixe qui reçoit des disques externes. Sa variante (`code_installer/`) affiche un compteur de machines virtualisées et un panneau d’administration protégé : le mot de passe d’usine `0000` doit être remplacé au premier accès (**8 caractères minimum**).
+
+**Mode live**
 
 <div style="display: flex; align-items: center;">
   <img src="./img/gui.png" alt="GUI" width="600" style="margin-right: 20px;">
 </div>
 
-### Mode Installateur
-Le mode Installateur est conçu pour une **station fixe de virtualisation**, où les disques physiques retirés de leurs machines d’origine sont directement connectés à la station pour être virtualisés. Ce mode vise une configuration permanente et dédiée, plutôt qu’une intervention sur site.
-
-Toutes les fonctionnalités sont disponibles pour l’utilisateur, à l’exception des opérations suivantes, qui sont **réservées à l’accès administrateur (protégé par mot de passe)** :
-
-| Action protégée | Raison |
-|---|---|
-| Export des journaux depuis la station | Empêcher l’extraction non autorisée de données |
-| Purge des journaux | Préserver l’intégrité de la trace d’audit |
-| Redémarrage et arrêt du système | Garantir la disponibilité de la station |
-| Quitter le mode kiosque | Maintenir un environnement contrôlé |
+**Mode installé**
 
 <div style="display: flex; align-items: center;">
   <img src="./img/gui_installer.png" alt="GUI_installer" width="600" style="margin-right: 20px;">
 </div>
 
-### Comparaison rapide
+## Installation
 
-| | Mode Live | Mode Installateur |
-|---|---|---|
-| **Cas d’usage** | Intervention sur site, démarrage sur la machine cible | Station fixe, connexion de disques externes |
-| **Installation requise** | Non | Oui |
-| **Export des journaux** | ✅ Utilisateur | 🔒 Administrateur uniquement |
-| **Purge des journaux** | ✅ Utilisateur | 🔒 Administrateur uniquement |
-| **Redémarrage / arrêt** | ✅ Utilisateur | 🔒 Administrateur uniquement |
-| **Quitter le mode kiosque** | ✅ Utilisateur | 🔒 Administrateur uniquement |
-| **Virtualiser un disque** | ✅ Utilisateur | ✅ Utilisateur |
-| **Redimensionner le système de fichiers de la VM** | ✅ Utilisateur | ✅ Utilisateur |
-| **Convertir le format de l’image VM** | ✅ Utilisateur | ✅ Utilisateur |
-| **Chiffrer l’image VM** | ✅ Utilisateur | ✅ Utilisateur |
-| **Démarrer la VM sur Qemu** | ✅ Utilisateur | ✅ Utilisateur |
+### ISO prête à l’emploi
+[Télécharger sur archive.org](https://archive.org/details/virtu-pack-v-3.1) (la version publiée peut être antérieure au code de cette branche, qui construit la v3.3).
 
-## Démarrage rapide
-
-### Télécharger l’ISO précompilée (recommandé)
-**[Télécharger l’ISO VirtuPack](https://archive.org/details/virtu-pack-v-3.1)**
-
-```txt
-- VirtuPack-v3.2-64bits.iso : 64b92ba06486f432beb2f1e666925d1a23de549c0911d2a20ffe8b26b4740237
-- VirtuPack-v3.2-32bits.iso : 908a77e9be354185c89596ac6b8c3017c074a5305f60e63869b33707600007e1
+### Construire l’ISO
+```bash
+git clone -b package https://github.com/Bolo101/VirtuPack.git
+cd VirtuPack
 ```
-
-Choisissez la version d’ISO souhaitée : 32 bits ou 64 bits.
-
-### Ou créer votre propre ISO
 
 ```bash
-cd iso/
-make  # environnement 64 bits
-make 32  # environnement 32 bits
-make all-iso # génère les 2 ISO
-make clean   # nettoie les fichiers de build
-make help    # affiche le message d’aide
+cd iso
+make          # 64 bits
+make 32       # 32 bits
+make all-iso
+make clean
+```
+```bash
+# /dev/sdX : la clé USB (vérifiez avec lsblk, son contenu sera effacé)
+sudo dd if=VirtuPack-v3.3-64bits.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-***
+Les images 64 bits protègent le menu GRUB : le démarrage normal est libre, mais toute modification des options demande un mot de passe aléatoire, généré à la construction et conservé nulle part. L’image 32 bits utilise `syslinux` sans mot de passe, avec la modification des options bloquée. Elle repose sur Debian 11, qui n’est plus maintenue.
 
-## Prérequis
+### Paquet Debian
+```bash
+./build-deb.sh
+sudo apt install ./virtupack_3.3_all.deb
+```
 
-### Méthode ISO (recommandée - sans configuration)
-- Clé USB (8 Go ou plus) ou DVD.
-- Disque de stockage externe pour la sortie.
-- Aucune configuration supplémentaire nécessaire.
+`sudo vp` lance la variante live, `sudo vp-installer` la variante avec administration.
 
 ### Installation native
 
@@ -140,45 +125,6 @@ cgroup_device_acl = [
 sudo systemctl restart libvirtd
 sudo usermod -a -G libvirt $USER
 ```
-
-## Flux d’utilisation
-
-### 1. Démarrer depuis l’ISO
-- Écrire l’ISO sur une clé USB : `sudo dd if=virtupack*.iso of=/dev/sdX bs=4M status=progress` (ou utiliser une [clé Ventoy](https://www.ventoy.net/en/)).
-- Démarrer la machine cible sur la clé USB.
-
-### 2. Connecter le stockage externe
-- Brancher un disque USB externe (ne pas le monter manuellement).
-
-**Monter le stockage externe :**
-- Cliquer sur le bouton **"Mount Disk"**.
-- Sélectionner votre disque externe.
-- Cliquer sur **"Mount Selected Disk"**.
-- Le dossier de sortie se met à jour automatiquement.
-
-### 3. Configurer la conversion
-
-**Sélectionner la source :**
-- Cliquer sur **"Refresh Disks"**.
-- Sélectionner le disque à convertir (les disques système sont bloqués pour des raisons de sécurité).
-
-**Vérifier l’espace :**
-- Cliquer sur **"Check Space Requirements"**.
-- Indicateur vert = espace suffisant.
-
-### 4. Convertir
-- Cliquer sur **"Start P2V Conversion"**.
-- Suivre la progression (annulation possible à tout moment si besoin).
-- Durée typique : 30 à 120 minutes selon la taille et le système.
-
-### 5. Post-traitement optionnel
-- **"QCOW2 Resize"** : optimise la taille du disque (modifie la taille du système de fichiers, réduit la taille virtuelle et compresse l’image virtuelle).
-- **"LUKS Encryption"** : sécurise avec un mot de passe.
-- **"Format Converter"** : convertit en VMDK/VDI/VHD.
-- **"Export Image"** : transfert via RSYNC.
-- **"Print Session Log"** : génère un rapport PDF.
-
-***
 
 ## Exécution des VM converties
 
@@ -279,72 +225,16 @@ Ou utilisez l’outil graphique **"Format Converter"**.
 
 Consultez `/var/log/virtupack.log` pour obtenir des diagnostics détaillés, ou utilisez **"Print Session Log"** pour générer des rapports PDF.
 
-***
-
-## Structure du projet
+## Structure
 
 ```text
-virtupack/
-├── code/                          # Application
-│   ├── main.py                    # Point d’entrée
-│   ├── p2v_dialog.py              # Interface graphique principale
-│   ├── vm.py                      # Moteur de conversion
-│   ├── utils.py                   # Utilitaires disque
-│   ├── log_handler.py             # Journalisation et PDF
-│   ├── disk_mount_dialog.py       # Gestionnaire de montage
-│   ├── qcow2_resize_dialog.py     # Outil de redimensionnement
-│   ├── image_format_converter.py  # Convertisseur de format
-│   ├── ciphering.py               # Chiffrement LUKS
-│   ├── export.py                  # Export RSYNC
-│   └── virt_launcher.py           # Gestion des VM
-├── iso/                           # Générateurs d’ISO
-│   ├── forgeIsoKde.sh             # ISO KDE 64 bits
-│   ├── forgeIsoXfce.sh            # ISO XFCE 64 bits
-│   ├── forgeIsoKde32.sh           # ISO KDE 32 bits
-│   ├── forgeIsoXfc32e.sh          # ISO XFCE 32 bits
-│   └── makefile                   # Automatisation du build
-└── README.md
+code/             variante live
+code_installer/   variante avec administration
+iso/              scripts de construction (32 et 64 bits)
+build-deb.sh      paquet Debian
+doc/  img/
 ```
-
-## Bonnes pratiques
-
-✅ Utilisez la méthode ISO pour des conversions sûres.  
-✅ Utilisez des disques externes USB 3.0 ou plus pour de meilleures performances.  
-✅ Créez une sauvegarde avant de redimensionner les partitions à l’aide du bouton **Backup**.  
-✅ Conservez le disque source intact jusqu’à validation complète de la VM.  
-✅ Utilisez le chiffrement LUKS pour les systèmes sensibles.  
-✅ Générez des journaux PDF pour la documentation.  
-
-## Détails techniques
-
-- **Format** : QCOW2 avec compression zlib.
-- **Systèmes source pris en charge** : Windows et Linux, quel que soit le système de fichiers.
-- **Emplacement des journaux** : `/var/log/virtupack.log`.
-- **Interface graphique** : Python 3 + Tkinter.
-- **Outils** : qemu-img, cryptsetup, rsync, libvirt, virt-manager, qemu-utils.
-- **Plateformes cibles** : QEMU/KVM, VirtualBox, VMware, Hyper-V.
-
-## Exemple rapide
-
-```bash
-# 1. Démarrer depuis l’ISO → lancer VirtuPack
-# 2. Cliquer sur "Refresh Disks" → sélectionner /dev/sda (disque Windows)
-# 3. Cliquer sur "Mount Disk" → sélectionner le disque externe /dev/sdb1 → monter dans /mnt/external
-# 4. Cliquer sur "Check Space Requirements" → vérifier l’indicateur vert
-# 5. Cliquer sur "Start P2V Conversion" → attendre environ 45 min pour un disque de 250 Go
-# 6. Cliquer sur "Print Session Log" → enregistrer le rapport PDF
-# 7. Transférer le disque externe vers le système hôte
-# 8. Exécuter : qemu-system-x86_64 -m 4096 -drive file=/mnt/external/sda_vm.qcow2 -enable-kvm
-```
-
-**Systèmes pris en charge :**
-- Windows (XP, Vista, 7, 8, 10, 11, Server 2003-2022)
-- Linux (Ubuntu, Debian, Fedora, CentOS, RHEL, Arch, openSUSE, etc.)
 
 ## Licence
 
-Attribution-NonCommercial-ShareAlike 4.0 International. Voir le fichier LICENSE.
-
----
-
-**Transformez n’importe quelle machine physique Windows ou Linux en environnement virtuel portable.**
+Ce projet est sous licence [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Voir le fichier `LICENSE`.
