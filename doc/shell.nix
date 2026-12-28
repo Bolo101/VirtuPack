@@ -8,7 +8,7 @@ pkgs.mkShell {
 
   # Polices identiques d'une machine à l'autre
   FONTCONFIG_FILE = pkgs.makeFontsConf {
-    fontDirectories = [ pkgs.inter pkgs.dejavu_fonts ];
+    fontDirectories = [ pkgs.inter pkgs.jetbrains-mono pkgs.dejavu_fonts ];
   };
 
   shellHook = ''

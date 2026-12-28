@@ -1,0 +1,7 @@
+@page { @bottom-left { content: "VirtuPack · synthèse"; } margin: 13mm 15mm 14mm; }
+h2 { margin: 10pt 0 6pt; } h2.page { margin-top: 0; }
+figure { margin: 5pt 0; }
+img[src$="diffusion.svg"], img[src$="analogie-livre.svg"] { width: 84%; margin: 0 auto; }
+img[src$="comparaison.svg"] { width: 86%; margin: 0 auto; }
+td { padding: 3pt 8pt; }
+li { margin: 1pt 0; }
