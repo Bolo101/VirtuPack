@@ -69,7 +69,7 @@ cd VirtuPack
 ```
 
 ```bash
-cd iso
+# depuis la racine du dépôt
 make          # 64 bits
 make 32       # 32 bits
 make all-iso
@@ -230,9 +230,20 @@ Consultez `/var/log/virtupack.log` pour obtenir des diagnostics détaillés, ou 
 ```text
 code/             variante live
 code_installer/   variante avec administration
+makefile          construction des ISO et de la documentation
 iso/              scripts de construction (32 et 64 bits)
 build-deb.sh      paquet Debian
-doc/  img/
+doc/              présentation de VirtuPack (PDF)
+img/
+```
+
+## Documentation
+
+Une présentation illustrée pour le grand public se génère avec [Nix](https://nixos.org/) :
+
+```bash
+make doc        # produit doc/virtupack.pdf
+make doc-clean  # le supprime
 ```
 
 ## Licence
