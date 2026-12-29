@@ -248,4 +248,10 @@ make doc-clean  # le supprime
 
 ## Licence
 
-Ce projet est sous licence [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Voir le fichier `LICENSE`.
+Copyright © Bolo101
+
+Ce projet est un logiciel libre distribué sous la [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.fr.html), version 3 ou toute version ultérieure (`GPL-3.0-or-later`). Vous pouvez l'utiliser, l'étudier, le modifier, le redistribuer et le vendre. Toute version modifiée que vous distribuez doit rester sous la même licence, avec son code source. Ce logiciel est fourni sans aucune garantie. Voir le fichier `LICENSE`.
+
+Les logiciels tiers conservent leur propre licence.
+
+![GPL v3](https://www.gnu.org/graphics/gplv3-88x31.png)
