@@ -233,18 +233,23 @@ code_installer/   variante avec administration
 makefile          construction des ISO et de la documentation
 iso/              scripts de construction (32 et 64 bits)
 build-deb.sh      paquet Debian
-doc/              présentation de VirtuPack (PDF)
+doc/              sources des présentations (PDF dans doc/pdf/)
 img/
 ```
 
 ## Documentation
 
-Une présentation illustrée pour le grand public se génère avec [Nix](https://nixos.org/) :
+Les présentations de VirtuPack se génèrent depuis la racine du dépôt avec [Nix](https://nixos.org/). Les PDF sont placés dans `doc/pdf/`.
 
-```bash
-make doc        # produit doc/virtupack.pdf
-make doc-clean  # le supprime
-```
+| Commande | Résultat |
+|---|---|
+| `make doc` | les quatre PDF |
+| `make doc-complet` | dossier complet |
+| `make doc-synthese` | synthèse en 3 pages |
+| `make doc-public` | une page pour un public non technique |
+| `make doc-carte` | carte mentale |
+| `make doc-clean` | supprime `doc/pdf/` |
+| `make help` | liste toutes les commandes |
 
 ## Licence
 
