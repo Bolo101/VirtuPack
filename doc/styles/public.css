@@ -1,0 +1,6 @@
+@page { @bottom-left { content: "VirtuPack · en une page"; } @bottom-right { content: none; } margin: 11mm 16mm 13mm; }
+body { font-size: 10.5pt; }
+h2 { margin: 10pt 0 5pt; }
+figure { margin: 5pt 0; }
+figure img { width: 88%; margin: 0 auto; }
+th { font-size: 10.5pt; }

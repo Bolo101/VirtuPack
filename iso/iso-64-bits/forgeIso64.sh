@@ -10,11 +10,13 @@
 
 set -e
 
+# Mot de passe GRUB aléatoire, haché puis oublié : le menu n'est pas modifiable
+GRUB_PWHASH="$(python3 -c 'import hashlib,os; s=os.urandom(64); h=hashlib.pbkdf2_hmac("sha512", os.urandom(48).hex().encode(), s, 10000); print("grub.pbkdf2.sha512.10000."+s.hex().upper()+"."+h.hex().upper())')"
+
 # ── Variables ──────────────────────────────────────────────────────────────────
-ISO_NAME="$(pwd)/VirtuPack-v3.2-64bits.iso"
+ISO_NAME="$(pwd)/VirtuPack-v3.3-64bits.iso"
 WORK_DIR="$(pwd)/debian-live-build"
-CODE_DIR="$(pwd)/../../code"
-CODE_INSTALLER_DIR="$(pwd)/../../code_installer"
+PROJECT_DIR="$(pwd)/../.."   # contient code/, code_installer/ et build-deb.sh
 
 # Paramètres de boot communs (réutilisés dans tous les menus)
 BOOT_PARAMS="boot=live components config hostname=virtupack username=user locales=fr_FR.UTF-8 keyboard-layouts=fr"
@@ -93,7 +95,6 @@ lightdm
 xterm
 xfce4-session
 xfwm4
-xfce4-terminal
 live-boot
 live-config
 live-tools
@@ -171,6 +172,8 @@ done
 mkdir -p config/includes.chroot/etc/X11/xorg.conf.d/
 cat << 'EOF' > config/includes.chroot/etc/X11/xorg.conf.d/10-monitor.conf
 Section "ServerFlags"
+Option "DontVTSwitch" "true"
+Option "DontZap" "true"
 Option "BlankTime" "0"
 Option "StandbyTime" "0"
 Option "SuspendTime" "0"
@@ -182,29 +185,21 @@ Option "DPMS" "false"
 EndSection
 EOF
 
-# ── Code Live ─────────────────────────────────────────────────────────────────
-echo "=== Copie du code live ==="
+# ── Aucune console texte (Ctrl+Alt+Fx, port série, shell de débogage) ─────────
+mkdir -p config/includes.chroot/etc/systemd/system/
+for unit in getty@.service autovt@.service serial-getty@.service \
+console-getty.service container-getty@.service debug-shell.service; do
+ln -sf /dev/null "config/includes.chroot/etc/systemd/system/${unit}"
+done
+
+# ── Code VirtuPack (paquet .deb) ──────────────────────────────────────────────
+# live-build installe les .deb de config/packages.chroot/ et leurs dépendances
+echo "=== Construction du paquet virtupack ==="
+mkdir -p config/packages.chroot/
+bash "${PROJECT_DIR}/build-deb.sh" "${WORK_DIR}/config/packages.chroot"
+
+# Accueille les scripts de session et d'installation écrits plus bas
 mkdir -p config/includes.chroot/usr/local/bin/
-cp -r "${CODE_DIR}"/* config/includes.chroot/usr/local/bin/ 2>/dev/null || true
-chmod +x config/includes.chroot/usr/local/bin/*.py 2>/dev/null || true
-
-cat << 'WRAPPER' > config/includes.chroot/usr/local/bin/vp
-#!/bin/bash
-exec python3 /usr/local/bin/main.py "$@"
-WRAPPER
-chmod +x config/includes.chroot/usr/local/bin/vp
-
-# ── Code Installer ────────────────────────────────────────────────────────────
-echo "=== Copie du code installer ==="
-mkdir -p config/includes.chroot/usr/local/bin_installer/
-cp -r "${CODE_INSTALLER_DIR}"/* config/includes.chroot/usr/local/bin_installer/ 2>/dev/null || true
-chmod +x config/includes.chroot/usr/local/bin_installer/*.py 2>/dev/null || true
-
-cat << 'WRAPPER' > config/includes.chroot/usr/local/bin_installer/vp-installer
-#!/bin/bash
-exec python3 /usr/local/bin_installer/main.py "$@"
-WRAPPER
-chmod +x config/includes.chroot/usr/local/bin_installer/vp-installer
 
 mkdir -p config/includes.chroot/var/log/virtupack/
 mkdir -p config/includes.chroot/var/lib/virtupack/
@@ -351,17 +346,18 @@ cat << 'EOF' > config/includes.chroot/usr/local/bin/vp-session-live.sh
 xset s off -dpms 2>/dev/null || true
 xset s noblank 2>/dev/null || true
 openbox &
-WM_PID=$!
 sleep 1
 
 if grep -q "installer=1" /proc/cmdline; then
 xterm -title "VirtuPack - Installateur" -fa "Monospace" -fs 12 \
 -e "sudo /usr/local/bin/install-to-disk.sh"
-else
-sudo /usr/local/bin/vp
 fi
 
-kill "$WM_PID" 2>/dev/null || true
+# Kiosque : l'application est relancée si elle se ferme, la session ne se termine pas
+while true; do
+sudo /usr/bin/vp
+sleep 1
+done
 EOF
 chmod +x config/includes.chroot/usr/local/bin/vp-session-live.sh
 
@@ -384,11 +380,11 @@ cat << 'EOF' > config/includes.chroot/usr/local/bin/vp-session-installer.sh
 xset s off -dpms 2>/dev/null || true
 xset s noblank 2>/dev/null || true
 xfwm4 --compositor=off &
-WM_PID=$!
 sleep 1
-sudo /usr/local/bin_installer/vp-installer
-xterm -title "Session administrateur" -fa "Monospace" -fs 12 &
-kill "$WM_PID" 2>/dev/null || true
+while true; do
+sudo /usr/bin/vp-installer
+sleep 1
+done
 EOF
 chmod +x config/includes.chroot/usr/local/bin/vp-session-installer.sh
 
@@ -426,6 +422,10 @@ EOF
 # SCRIPT D'INSTALLATION SUR DISQUE (avec override vp -> code_installer)
 # ════════════════════════════════════════════════════════════════════════════════
 echo "=== Ecriture du script d'installation ==="
+# Empreinte reprise par l'installateur
+mkdir -p config/includes.chroot/etc
+echo "$GRUB_PWHASH" > config/includes.chroot/etc/kiosk-grub.pwhash
+
 cat << 'INSTALLER' > config/includes.chroot/usr/local/bin/install-to-disk.sh
 #!/bin/bash
 set -e
@@ -507,12 +507,9 @@ rsync -aHAX \
 mkdir -p "$TARGET_MNT"/{proc,sys,dev,run,mnt,media,tmp}
 chmod 1777 "$TARGET_MNT/tmp"
 
-# IMPORTANT : sur le système installé, forcer vp à utiliser code_installer
-cat > "$TARGET_MNT/usr/local/bin/vp" << 'WRAPPER'
-#!/bin/bash
-exec python3 /usr/local/bin_installer/main.py "$@"
-WRAPPER
-chmod +x "$TARGET_MNT/usr/local/bin/vp"
+# IMPORTANT : marqueur lu par /usr/bin/vp pour utiliser code_installer
+mkdir -p "$TARGET_MNT/etc/virtupack/"
+touch "$TARGET_MNT/etc/virtupack/installed"
 
 ROOT_UUID=$(blkid -s UUID -o value "$ROOT_PART")
 
@@ -558,10 +555,22 @@ chmod 750 "$TARGET_MNT/var/log/virtupack/" \
 cat > "$TARGET_MNT/etc/default/grub" << 'GRUBCFG'
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=3
-GRUB_DISTRIBUTOR="VirtuPack v3.2"
+GRUB_DISABLE_RECOVERY=true
+GRUB_DISTRIBUTOR="VirtuPack v3.3"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
 GRUBCFG
+
+cat > "$TARGET_MNT/etc/grub.d/01_password" << GPW
+#!/bin/sh
+cat << 'PWEOF'
+set superusers="maintenance"
+password_pbkdf2 maintenance $(cat "$TARGET_MNT/etc/kiosk-grub.pwhash")
+PWEOF
+GPW
+chmod 755 "$TARGET_MNT/etc/grub.d/01_password"
+# Démarrage normal sans mot de passe
+sed -i 's/^CLASS="/CLASS="--unrestricted /' "$TARGET_MNT/etc/grub.d/10_linux"
 
 whiptail --title "$TITLE" --infobox "Installation du chargeur d'amorcage..." 5 54
 mount --bind /dev "$TARGET_MNT/dev"
@@ -592,7 +601,7 @@ umount "$TARGET_MNT"
 whiptail --title "$TITLE" --msgbox \
 "Installation terminee !
 
-Le systeme VirtuPack v3.2 a ete installe sur $TARGET
+Le systeme VirtuPack v3.3 a ete installe sur $TARGET
 en mode kiosque XFCE.
 
 Retirez la cle USB / le CD et appuyez sur OK pour redemarrer." \
@@ -624,22 +633,24 @@ UI vesamenu.c32
 DEFAULT live
 TIMEOUT 150
 PROMPT 0
+NOESCAPE 1
+ALLOWOPTIONS 0
 
-MENU TITLE VirtuPack v3.2 (64-bit) - Boot Menu
+MENU TITLE VirtuPack v3.3 (64-bit) - Boot Menu
 
 LABEL live
-MENU LABEL > Start VirtuPack v3.2 (Live)
+MENU LABEL > Start VirtuPack v3.3 (Live)
 MENU DEFAULT
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS}
 
 LABEL install
-MENU LABEL > Install VirtuPack v3.2 to disk
+MENU LABEL > Install VirtuPack v3.3 to disk
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} installer=1
 
 LABEL live-safe
-MENU LABEL > Start VirtuPack v3.2 - Safe Mode (nomodeset)
+MENU LABEL > Start VirtuPack v3.3 - Safe Mode (nomodeset)
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} nomodeset
 SYSLINUX
@@ -657,22 +668,24 @@ local CFG="$1"
 cat > "$CFG" << GRUBMENU
 set default=0
 set timeout=15
+set superusers="maintenance"
+password_pbkdf2 maintenance __GRUB_PWHASH__
 
 if [ x\$feature_all_video_module = xy ]; then
 insmod all_video
 fi
 
-menuentry "Start VirtuPack v3.2 (Live)" {
+menuentry "Start VirtuPack v3.3 (Live)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS}
 initrd /live/initrd.img
 }
 
-menuentry "Install VirtuPack v3.2 to disk" {
+menuentry "Install VirtuPack v3.3 to disk" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} installer=1
 initrd /live/initrd.img
 }
 
-menuentry "Start VirtuPack v3.2 - Safe Mode (nomodeset)" {
+menuentry "Start VirtuPack v3.3 - Safe Mode (nomodeset)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} nomodeset
 initrd /live/initrd.img
 }
@@ -687,6 +700,7 @@ write_grub "$CFG"
 done
 HOOK
 chmod +x config/hooks/normal/9999-bootmenu.hook.binary
+sed -i "s|__GRUB_PWHASH__|$GRUB_PWHASH|g" config/hooks/normal/9999-bootmenu.hook.binary
 
 echo " --> hook 9999-bootmenu.hook.binary ecrit"
 
@@ -717,22 +731,24 @@ UI vesamenu.c32
 DEFAULT live
 TIMEOUT 150
 PROMPT 0
+NOESCAPE 1
+ALLOWOPTIONS 0
 
-MENU TITLE VirtuPack v3.2 (64-bit) - Boot Menu
+MENU TITLE VirtuPack v3.3 (64-bit) - Boot Menu
 
 LABEL live
-MENU LABEL > Start VirtuPack v3.2 (Live)
+MENU LABEL > Start VirtuPack v3.3 (Live)
 MENU DEFAULT
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS}
 
 LABEL install
-MENU LABEL > Install VirtuPack v3.2 to disk
+MENU LABEL > Install VirtuPack v3.3 to disk
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} installer=1
 
 LABEL live-safe
-MENU LABEL > Start VirtuPack v3.2 - Safe Mode (nomodeset)
+MENU LABEL > Start VirtuPack v3.3 - Safe Mode (nomodeset)
 KERNEL /live/vmlinuz
 APPEND initrd=/live/initrd.img ${BOOT_PARAMS} nomodeset
 SYSLINUX
@@ -742,22 +758,24 @@ echo "# replaced by custom boot menu" > "$PATCH_DIR/live.cfg"
 cat > "$PATCH_DIR/grub.cfg" << GRUBMENU
 set default=0
 set timeout=15
+set superusers="maintenance"
+password_pbkdf2 maintenance ${GRUB_PWHASH}
 
 if [ x\$feature_all_video_module = xy ]; then
 insmod all_video
 fi
 
-menuentry "Start VirtuPack v2.0 (Live)" {
+menuentry "Start VirtuPack v2.0 (Live)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS}
 initrd /live/initrd.img
 }
 
-menuentry "Install VirtuPack v2.0 to disk" {
+menuentry "Install VirtuPack v2.0 to disk" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} installer=1
 initrd /live/initrd.img
 }
 
-menuentry "Start VirtuPack v2.0 - Safe Mode (nomodeset)" {
+menuentry "Start VirtuPack v2.0 - Safe Mode (nomodeset)" --unrestricted {
 linux /live/vmlinuz ${BOOT_PARAMS} nomodeset
 initrd /live/initrd.img
 }

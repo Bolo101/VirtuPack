@@ -1,0 +1,38 @@
+@page { size: A4; margin: 17mm 15mm 18mm;
+  @bottom-left { content: "VirtuPack · présentation technique"; font: 8pt "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #7a8aa6; }
+  @bottom-right { content: counter(page); font: 8pt "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #7a8aa6; } }
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+html, body { margin: 0; padding: 0; max-width: none; background: #fff; }
+body { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.5; color: #15233b; }
+.cover { page: cover; break-after: page; }
+.cover img { display: block; width: 210mm; height: 297mm; }
+h2 { font-size: 15pt; color: #0b1526; border-left: 4pt solid #22c7e8; padding-left: 8pt; margin: 16pt 0 8pt; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+img { display: block; width: 100%; height: auto; }
+figure { margin: 9pt 0; break-inside: avoid; }
+.kpis { display: flex; gap: 8pt; margin: 10pt 0; break-inside: avoid; }
+.kpis > div { flex: 1; border: 1pt solid #c9d6ea; border-top: 3pt solid #22c7e8; border-radius: 5pt; padding: 7pt 9pt; }
+.kpis b { display: block; font-size: 20pt; color: #0b1526; }
+.kpis span { font-size: 8.5pt; color: #4d5f7e; }
+pre { background: #0b1526; color: #eef4ff; border-radius: 6pt; padding: 10pt 12pt; font-size: 8pt; line-height: 1.55; break-inside: avoid; white-space: pre-wrap; }
+pre code, pre code span { color: #eef4ff !important; font-weight: 400 !important; font-style: normal !important; }
+pre code span.co { color: #7fd8ec !important; }
+code { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+.alerte, .conclusion { border-radius: 6pt; padding: 2pt 12pt; margin: 10pt 0; break-inside: avoid; }
+.alerte { background: #fff4e8; border-left: 4pt solid #ff9f43; }
+.conclusion { background: #0b1526; color: #eef4ff; font-size: 12pt; padding: 6pt 14pt; }
+table { width: 100%; border-collapse: collapse; margin: 9pt 0; font-size: 9pt; break-inside: avoid; }
+th { background: #0b1526; color: #eef4ff; text-align: left; padding: 6pt 8pt; }
+td { border-bottom: 0.6pt solid #d5deee; padding: 5pt 8pt; vertical-align: top; }
+pre > code.sourceCode > span { text-indent: 0 !important; padding-left: 0 !important; }
+pre > code.sourceCode > span > a:first-child { display: none; }
+.cover img { object-fit: cover; }
+h3 { font-size: 11.5pt; color: #0b1526; margin: 10pt 0 4pt; break-after: avoid; }
+h1 { font-size: 20pt; color: #0b1526; margin: 0 0 10pt; }
+a { color: #15233b; text-decoration: none; }
+.sommaire ul { list-style: none; padding: 0; }
+.sommaire li { border-bottom: 0.6pt dotted #9fb1cf; padding: 7pt 0; font-size: 12pt; }
+.sommaire li a::after { content: target-counter(attr(href), page); float: right; color: #0b86a8; font-weight: 700; }
+.capture img { border: 1pt solid #c9d6ea; border-radius: 6pt; }
+.libre { border: 1.5pt solid #3ddc97; background: #effcf6; border-radius: 6pt; padding: 1pt 12pt; margin: 9pt 0; break-inside: avoid; }
+.contact { border-top: 2pt solid #22c7e8; margin-top: 12pt; font-size: 9.5pt; break-inside: avoid; }

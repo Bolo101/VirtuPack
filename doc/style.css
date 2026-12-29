@@ -1,0 +1,12 @@
+@page { size: A4; margin: 18mm 16mm; @bottom-center { content: counter(page); font-size: 9pt; color: #888; } }
+html, body { margin: 0; padding: 0; max-width: none; background: #fff; }
+body { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.55; color: #141413; }
+h1 { font-size: 22pt; margin: 0 0 12pt; }
+h2 { font-size: 15pt; margin: 20pt 0 8pt; break-after: avoid; }
+p { orphans: 3; widows: 3; }
+figure { margin: 10pt 0; break-inside: avoid; }
+img { display: block; width: 100%; height: auto; }
+table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 9.5pt; }
+th, td { border-bottom: 0.6pt solid #d3d1c7; padding: 5pt 6pt; text-align: left; vertical-align: top; }
+th { border-bottom: 1.2pt solid #888; }
+tr { break-inside: avoid; }
