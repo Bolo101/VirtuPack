@@ -60,11 +60,38 @@ Le mode **live** convertit la machine sur laquelle on démarre. Le mode **instal
 ## Installation
 
 ### ISO prête à l’emploi
-[Télécharger sur archive.org](https://archive.org/details/virtu-pack-v-3.1) (la version publiée peut être antérieure au code de cette branche, qui construit la v3.3).
+
+- [**Télécharger VirtuPack-v3.3-64bits.iso**](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-64bits.iso)
+- [**Télécharger VirtuPack-v3.3-32bits.iso**](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-32bits.iso)
+
+Empreintes SHA-256 :
+
+```text
+VirtuPack-v3.3-64bits.iso : df4fcc4c1293ee7d38c1d57d732d102262070d8b6b627f0409264c080e57f4e8
+VirtuPack-v3.3-32bits.iso : e215461725e26365e904a3ef48a8cb914ba90b0d5d9326e7c6ae48f8b0732922
+```
+
+**Vérification.** Gardez la ligne du fichier téléchargé. Avant de copier une image sur une clé, vérifiez qu’elle n’a été ni altérée ni tronquée pendant le téléchargement. Lancez la commande dans le dossier où se trouve le fichier.
+
+Sous Linux, la réponse attendue est `OK` :
+
+```bash
+echo "df4fcc4c1293ee7d38c1d57d732d102262070d8b6b627f0409264c080e57f4e8  VirtuPack-v3.3-64bits.iso" | sha256sum -c
+echo "e215461725e26365e904a3ef48a8cb914ba90b0d5d9326e7c6ae48f8b0732922  VirtuPack-v3.3-32bits.iso" | sha256sum -c
+```
+
+Sous Windows (PowerShell), la réponse attendue est `True` :
+
+```powershell
+(Get-FileHash VirtuPack-v3.3-64bits.iso -Algorithm SHA256).Hash -eq "df4fcc4c1293ee7d38c1d57d732d102262070d8b6b627f0409264c080e57f4e8"
+(Get-FileHash VirtuPack-v3.3-32bits.iso -Algorithm SHA256).Hash -eq "e215461725e26365e904a3ef48a8cb914ba90b0d5d9326e7c6ae48f8b0732922"
+```
+
+Si la vérification échoue, n’utilisez pas l’image et téléchargez-la de nouveau.
 
 ### Construire l’ISO
 ```bash
-git clone -b package https://github.com/Bolo101/VirtuPack.git
+git clone https://github.com/Bolo101/VirtuPack.git
 cd VirtuPack
 ```
 
@@ -79,18 +106,6 @@ make clean
 # /dev/sdX : la clé USB (vérifiez avec lsblk, son contenu sera effacé)
 sudo dd if=VirtuPack-v3.3-64bits.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
-
-### Télécharger l'ISO
-
-**[Télécharger l’ISO VirtuPack 64 bits](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-64bits.iso)**
-
-**[Télécharger l’ISO VirtuPack 32 bits](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-32bits.iso)**
-
-```text
-- VirtuPack-v3.3-64bits.iso : df4fcc4c1293ee7d38c1d57d732d102262070d8b6b627f0409264c080e57f4e8
-- VirtuPack-v3.3-32bits.iso : e215461725e26365e904a3ef48a8cb914ba90b0d5d9326e7c6ae48f8b0732922
-```
-
 
 Les images 64 bits protègent le menu GRUB : le démarrage normal est libre, mais toute modification des options demande un mot de passe aléatoire, généré à la construction et conservé nulle part. L’image 32 bits utilise `syslinux` sans mot de passe, avec la modification des options bloquée. Elle repose sur Debian 11, qui n’est plus maintenue.
 
