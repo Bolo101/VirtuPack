@@ -80,6 +80,18 @@ make clean
 sudo dd if=VirtuPack-v3.3-64bits.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
+### Télécharger l'ISO
+
+**[Télécharger l’ISO VirtuPack 64 bits](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-64bits.iso)**
+
+**[Télécharger l’ISO VirtuPack 32 bits](https://archive.org/download/Bolo101softwares/VirtuPack-v3.3-32bits.iso)**
+
+```text
+- VirtuPack-v3.3-64bits.iso : df4fcc4c1293ee7d38c1d57d732d102262070d8b6b627f0409264c080e57f4e8
+- VirtuPack-v3.3-32bits.iso : e215461725e26365e904a3ef48a8cb914ba90b0d5d9326e7c6ae48f8b0732922
+```
+
+
 Les images 64 bits protègent le menu GRUB : le démarrage normal est libre, mais toute modification des options demande un mot de passe aléatoire, généré à la construction et conservé nulle part. L’image 32 bits utilise `syslinux` sans mot de passe, avec la modification des options bloquée. Elle repose sur Debian 11, qui n’est plus maintenue.
 
 ### Paquet Debian
