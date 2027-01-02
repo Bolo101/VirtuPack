@@ -1,0 +1,32 @@
+# À placer dans .github/workflows/deb.yml : un tag « vX.Y » publie le paquet .deb
+name: Paquet Debian
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Construire le paquet avec la version du tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$VERSION" =~ ^[0-9][0-9A-Za-z.+~]*$ ]] || { echo "Tag invalide : $GITHUB_REF_NAME"; exit 1; }
+          sed -i "s/^VERSION=.*/VERSION=$VERSION/" build-deb.sh
+          bash build-deb.sh
+          dpkg-deb --info ./*.deb
+          sha256sum ./*.deb | sed 's| \./| |' > SHA256SUMS
+
+      - name: Publier dans la release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" ./*.deb SHA256SUMS --clobber
