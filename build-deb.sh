@@ -1,6 +1,6 @@
 #!/bin/bash
 # Construit virtupack_<version>_all.deb.
-# Usage : ./build_deb.sh [dossier_de_sortie]   (à placer à côté de code/ et code_installer/)
+# Usage : ./build-deb.sh [dossier_de_sortie]   (à placer à côté de code/ et code_installer/)
 set -e
 OUT=$(realpath "${1:-$(dirname "$0")}")
 cd "$(dirname "$0")"
@@ -64,5 +64,9 @@ EOF
 
 chmod -R u=rwX,go=rX "$B"
 chmod 755 "$B/usr/bin/"*
+
+# Licence GPL jointe au paquet
+install -d -m 755 "$B/usr/share" "$B/usr/share/doc" "$B/usr/share/doc/virtupack"
+install -m 644 LICENSE "$B/usr/share/doc/virtupack/copyright"
 
 dpkg-deb --build --root-owner-group "$B" "$OUT/virtupack_${VERSION}_all.deb"
